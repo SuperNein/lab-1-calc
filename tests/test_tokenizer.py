@@ -1,6 +1,6 @@
 import pytest
 
-from src.tokenizer import tokenize
+from src.calculator import tokenize
 
 
 @pytest.mark.parametrize('inp, outp', [
