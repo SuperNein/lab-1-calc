@@ -1,10 +1,12 @@
 def main() -> None:
     """
-    Обязательнная составляющая программ, которые сдаются. Является точкой входа в приложение
-    :return: Данная функция ничего не возвращает
+    Main entry point for the application.
+    :return: None
     """
-
-    pass
+    while True:
+        expression = input('Enter expression: ')
+        if expression == '':
+            exit()
 
 
 if __name__ == "__main__":
