@@ -48,3 +48,36 @@ def is_digit(num: str) -> bool:
     except ValueError:
         return False
 
+
+def calc(expr: str) -> float:
+    """
+    Calculates the expression.
+    :return: value of expression.
+    """
+    tokens = tokenize(expr)
+    stack: list[float] = []
+
+    for data in tokens:
+        
+        if is_digit(data):
+            stack.append(float(data))
+
+        elif data in OPERATORS:
+            if len(stack) < 2:
+                raise CalcError('Not enough operands')
+            
+            op2, op1 = stack.pop(), stack.pop()
+            res = OPERATORS[data](op1, op2)
+            stack.append(res)
+
+        elif data in '()':
+            pass
+        
+        elif data in '$~':
+            pass
+        
+        
+    if len(stack) != 1:
+        raise CalcError('Not enough operators')
+    
+    return stack[-1]
