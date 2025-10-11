@@ -48,16 +48,3 @@ def is_digit(num: str) -> bool:
     except ValueError:
         return False
 
-
-def is_int(num: str) -> bool:
-    """
-    Check if can string be convertes to int.
-    :return: true if the string can be convert to int. \
-      False otherwise.
-    """
-    try:
-        int(num)
-        return True
-    except ValueError:
-        return False
-
