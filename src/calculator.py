@@ -35,27 +35,65 @@ def calc(expr: str) -> float:
     """
     expr = expr.replace('(', '( ').replace(')', ' )')
     stack: list[float] = []
+    brackets_stack: list[list] = []
 
     for data in expr.split():
 
         if data in OPERATORS:
-            if len(stack) < 2:
-                raise CalcError('Not enough operands')
-            
-            op2, op1 = stack.pop(), stack.pop()
-            res = OPERATORS[data](op1, op2)
-            stack.append(res)
+            if brackets_stack:
+                if len(brackets_stack[-1]) < 3:
+                    raise CalcError('Not enough operands')
+                
+                op2, op1 = brackets_stack[-1].pop(), brackets_stack[-1].pop()
+                res = OPERATORS[data](op1, op2)
+                brackets_stack[-1].append(res)
 
-        elif data in '()':
-            pass
+            else:
+                if len(stack) < 2:
+                    raise CalcError('Not enough operands')
+                
+                op2, op1 = stack.pop(), stack.pop()
+                res = OPERATORS[data](op1, op2)
+                stack.append(res)
+
+        elif data in {'(', '+(', '-('}:
+            if data == '-(':
+                brackets_stack.append(['-('])
+            else:
+                brackets_stack.append(['('])
+
+        elif data == ')':
+            if brackets_stack:
+                if len(brackets_stack[-1]) == 2:
+                    res = brackets_stack[-1][-1]
+                    if brackets_stack == '-(':
+                        res *= -1
+                    del brackets_stack[-1]
+                    
+                    if brackets_stack:
+                        brackets_stack[-1].append(res)
+                    else:
+                        stack.append(res)
+                else:
+                    raise CalcError('Not enough operators')
+            else:
+                raise CalcError('Wrong amount of brackets')
         
         else:
             try:
-                stack.append(float(data))
+                token = float(data)
             except ValueError:
                 raise CalcError(f'Wrong token: {data}')
+            
+            if brackets_stack:
+                brackets_stack[-1].append(token)
+            else:
+                stack.append(token)
         
     if len(stack) != 1:
         raise CalcError('Not enough operators')
     
+    if brackets_stack:
+        raise CalcError('Wrong amount of brackets')
+
     return stack[-1]
