@@ -1,7 +1,7 @@
 import re
 import operator
 
-from exceptions import CalcError
+from src.exceptions import CalcError
 
 
 TOKEN_RE = re.compile(r"""
