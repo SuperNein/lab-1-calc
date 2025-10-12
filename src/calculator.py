@@ -1,0 +1,90 @@
+import operator
+from math import isinf
+
+from src.exceptions import CalcError
+import src.constants as const
+
+
+OPERATORS = {
+    '+': operator.add,
+    '-': operator.sub,
+    '*': operator.mul,
+    '/': operator.truediv,
+    '%': operator.mod,
+    '//': operator.floordiv,
+    '**': operator.pow
+}
+
+
+def calc(expr: str) -> float:
+    """
+    Calculates the expression.
+    :return: value of expression.
+    """
+    expr = expr.replace('(', '( ').replace(')', ' )')
+    stack: list[float] = []
+    brackets_stack: list[list] = []
+
+    for data in expr.split():
+
+        if data in OPERATORS:
+            if brackets_stack:
+                if len(brackets_stack[-1]) < 3:
+                    raise CalcError('not enough operands')
+                
+                op2, op1 = brackets_stack[-1].pop(), brackets_stack[-1].pop()
+                res = OPERATORS[data](op1, op2)
+                brackets_stack[-1].append(res)
+
+            else:
+                if len(stack) < 2:
+                    raise CalcError('not enough operands')
+                
+                op2, op1 = stack.pop(), stack.pop()
+                res = OPERATORS[data](op1, op2)
+                stack.append(res)
+
+        elif data in {'(', '+(', '-('}:
+            if data == '-(':
+                brackets_stack.append(['-('])
+            else:
+                brackets_stack.append(['('])
+
+        elif data == ')':
+            if brackets_stack:
+                if len(brackets_stack[-1]) == 2:
+                    res = brackets_stack[-1][-1]
+                    if brackets_stack[-1][0] == '-(':
+                        res = -res
+                    del brackets_stack[-1]
+                    
+                    if brackets_stack:
+                        brackets_stack[-1].append(res)
+                    else:
+                        stack.append(res)
+                else:
+                    raise CalcError('not enough operators')
+            else:
+                raise CalcError('wrong amount of brackets')
+        
+        else:
+            try:
+                token = float(data)
+            except ValueError:
+                raise CalcError(f'wrong token: {data}')
+            
+            if abs(token) > const.MAX_VALUE or isinf(token):
+                raise CalcError('too big operand')
+
+            if brackets_stack:
+                brackets_stack[-1].append(token)
+            else:
+                stack.append(token)
+        
+    if len(stack) != 1:
+        raise CalcError('not enough operators')
+    
+    if brackets_stack:
+        raise CalcError('wrong amount of brackets')
+
+    return round(stack[-1], const.ROUNDING_DIGITS)
