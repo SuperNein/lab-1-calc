@@ -3,6 +3,7 @@ import pytest
 from src.calculator import calc
 from src.exceptions import CalcError
 
+
 @pytest.mark.parametrize('expr, res', [
     ('2 3 +', 5),
     ('2.5 9 + 34 ** 11.2 4 // %', (2.5 + 9)**34 // 11.2 % 4)
