@@ -1,4 +1,5 @@
 import operator
+from math import isinf
 
 from src.exceptions import CalcError
 import src.constants as const
@@ -29,7 +30,7 @@ def calc(expr: str) -> float:
         if data in OPERATORS:
             if brackets_stack:
                 if len(brackets_stack[-1]) < 3:
-                    raise CalcError('Not enough operands')
+                    raise CalcError('not enough operands')
                 
                 op2, op1 = brackets_stack[-1].pop(), brackets_stack[-1].pop()
                 res = OPERATORS[data](op1, op2)
@@ -37,7 +38,7 @@ def calc(expr: str) -> float:
 
             else:
                 if len(stack) < 2:
-                    raise CalcError('Not enough operands')
+                    raise CalcError('not enough operands')
                 
                 op2, op1 = stack.pop(), stack.pop()
                 res = OPERATORS[data](op1, op2)
@@ -62,19 +63,18 @@ def calc(expr: str) -> float:
                     else:
                         stack.append(res)
                 else:
-                    raise CalcError('Not enough operators')
+                    raise CalcError('not enough operators')
             else:
-                raise CalcError('Wrong amount of brackets')
+                raise CalcError('wrong amount of brackets')
         
         else:
-            if len(data) > const.MAX_DIGITS:
-                raise CalcError(f'Operand of length {len(data)} \
-                                is longer than the maximum {const.MAX_DIGITS}')
-
             try:
                 token = float(data)
             except ValueError:
-                raise CalcError(f'Wrong token: {data}')
+                raise CalcError(f'wrong token: {data}')
+            
+            if abs(token) > const.MAX_VALUE or isinf(token):
+                raise CalcError('too big operand')
 
             if brackets_stack:
                 brackets_stack[-1].append(token)
@@ -82,9 +82,9 @@ def calc(expr: str) -> float:
                 stack.append(token)
         
     if len(stack) != 1:
-        raise CalcError('Not enough operators')
+        raise CalcError('not enough operators')
     
     if brackets_stack:
-        raise CalcError('Wrong amount of brackets')
+        raise CalcError('wrong amount of brackets')
 
     return round(stack[-1], const.ROUNDING_DIGITS)
