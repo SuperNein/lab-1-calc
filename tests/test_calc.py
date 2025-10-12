@@ -27,7 +27,7 @@ def test_calc_exceptions(expr, exception):
     ('-(3 4 +)', -7),
     ('4 (((4))) +', 8),
     ('2 -(-(-7)) +', -5),
-    ('3 -((2 4 +)) -', 9)
+    ('3 -( (2 4 +) ) -', 9)
 ])
 def test_calc_w_brackets(expr, res):
     assert calc(expr) == res
@@ -35,7 +35,8 @@ def test_calc_w_brackets(expr, res):
 
 @pytest.mark.parametrize('expr, exception', [
     ('3 -(2 4 +)) -', CalcError),
-    ('3 (2 (3 5 +) +', CalcError)
+    ('3 (2 (3 5 +) +', CalcError),
+    ('3 2e399 *', CalcError)
 ])
 def test_calc_brackets_exceptions(expr, exception):
     with pytest.raises(exception):
