@@ -66,8 +66,8 @@ def calc(expr: str) -> float:
             if brackets_stack:
                 if len(brackets_stack[-1]) == 2:
                     res = brackets_stack[-1][-1]
-                    if brackets_stack == '-(':
-                        res *= -1
+                    if brackets_stack[-1][0] == '-(':
+                        res = -res
                     del brackets_stack[-1]
                     
                     if brackets_stack:
