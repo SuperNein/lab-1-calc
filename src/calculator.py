@@ -1,6 +1,7 @@
 import operator
 
 from src.exceptions import CalcError
+import src.constants as const
 
 
 OPERATORS = {
@@ -12,20 +13,6 @@ OPERATORS = {
     '//': operator.floordiv,
     '**': operator.pow
 }
-
-
-def is_digit(num: str) -> bool:
-    """
-    Check that all characters in the string are digits or floating point\
-      and there is at least one character in the string.
-    :return: true if the string can be convert to int or float. \
-      False otherwise.
-    """
-    try:
-        float(num)
-        return True
-    except ValueError:
-        return False
 
 
 def calc(expr: str) -> float:
@@ -80,11 +67,15 @@ def calc(expr: str) -> float:
                 raise CalcError('Wrong amount of brackets')
         
         else:
+            if len(data) > const.MAX_DIGITS:
+                raise CalcError(f'Operand of length {len(data)} \
+                                is longer than the maximum {const.MAX_DIGITS}')
+
             try:
                 token = float(data)
             except ValueError:
                 raise CalcError(f'Wrong token: {data}')
-            
+
             if brackets_stack:
                 brackets_stack[-1].append(token)
             else:
@@ -96,4 +87,4 @@ def calc(expr: str) -> float:
     if brackets_stack:
         raise CalcError('Wrong amount of brackets')
 
-    return stack[-1]
+    return round(stack[-1], const.ROUNDING_DIGITS)
